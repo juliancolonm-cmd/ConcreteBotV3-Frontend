@@ -1,0 +1,106 @@
+# Cursor Rules – ConcreteBot (v2.0) | Concrete Construction AI Knowledge Platform
+
+## 1. Project Overview & Non-Negotiables
+- **Product Name**: ConcreteBot
+- **Core Mission**: Multi-tenant SaaS AI chatbot + knowledge management platform for concrete construction companies.
+  - Companies sign up → upload historical jobs via Knowledge Sharing or capture new lessons via Projects.
+  - Questionnaire (Problem + Solution) → Grok auto-categorizes/tags → stores in company-specific Grok Collection (RAG) + Prisma metadata.
+  - Chatbot combines **company historical data** (RAG) + Grok general expertise to diagnose/fix real problems (curing, cold-weather pours, mix designs, etc.).
+  - All-in-one experiential knowledge transfer system.
+- **Must be secure, multi-tenant isolated, production-grade, and visually premium**.
+- **Safety first**: Always prioritize construction best practices, flag when data is insufficient, and never give advice that could compromise structural integrity.
+
+## 2. Tech Stack (Strictly Enforce)
+**Frontend Repo** (`concretebot-frontend`)
+- React 18+ (Vite + TypeScript)
+- Tailwind CSS + shadcn/ui + Radix primitives
+- Framer Motion (premium animations on every interaction)
+- TanStack Query + Zustand
+- React Hook Form + Zod
+- Lucide React icons
+
+**Backend Repo** (`concretebot-backend`)
+- NestJS (latest) + TypeScript (strict mode)
+- Prisma ORM + PostgreSQL
+- Firebase Admin SDK (auth verification)
+- @nestjs/bull or similar for background jobs (AI categorization)
+- xAI Grok SDK (OpenAI-compatible)
+
+**Shared**
+- Azure Database for PostgreSQL (Flexible Server) with pgvector
+- Azure Blob Storage (raw files if needed)
+- Grok Collections API (one collection per company for RAG)
+- Firebase Authentication (email/password + SSO)
+
+**Deployment**
+- Frontend → Azure Static Web Apps
+- Backend → Azure App Service
+- Secrets → Azure Key Vault
+
+## 3. Architecture & Multi-Tenancy
+- **Separate repos** – keep them independent but consistent.
+- Every business entity must include `companyId`.
+- **Backend**: Use NestJS RequestContext + CLS (Continuation Local Storage) + Prisma middleware to **automatically inject and enforce `companyId`** on every query (no developer can forget it).
+- **RAG Flow**:
+  1. Auth → companyId
+  2. Create/retrieve company’s Grok Collection
+  3. Questionnaire submitted → backend calls Grok (structured JSON output) to auto-categorize (e.g., "cold-weather-curing", "mix-design", "formwork-issue")
+  4. Store metadata in Prisma `KnowledgeEntry`
+  5. Upload relevant text/summary to the company’s Grok Collection
+- Chat always searches the company’s Grok Collection first, then Grok general knowledge.
+
+## 4. Core Features & Pages (Frontend)
+- Dashboard (overview, recent projects, quick stats)
+- **Projects** – list all jobs, stages (Kanban or timeline), associated documents, assigned employees, outcome button that triggers Lessons Learned questionnaire
+- **Chat** – main ConcreteBot interface (streaming, scoped to whole company or specific project)
+- **Knowledge Sharing / Library** – historical uploads + searchable library of categorized lessons
+- **Analytics** – bid win/loss analysis, most successful services, price points, add-ons (charts + AI insights)
+- **Preferred Contractors** – manage list of trusted subs/suppliers with notes and performance
+
+## 5. Knowledge Capture Workflow (Critical)
+- **New jobs**: Automatically created in Projects → on completion (or stage change) → “Document Outcome” button opens questionnaire:
+  - Problem encountered
+  - Solution applied
+  - Optional notes/photos
+- **AI auto-categorization**: Backend uses Grok with structured output (JSON mode) to assign category/tags/summary.
+- **Historical data**: Knowledge Sharing page allows bulk questionnaire entry or file upload → same AI processing.
+- All entries feed both Prisma (structured search) and Grok Collection (semantic RAG).
+
+## 6. Folder Structure (Enforce per Repo)
+
+**Frontend**:
+
+## 7. UI/UX & Design Rules (Black & Orange Construction Theme)
+- **Colors**:
+  - Background: `#111111`
+  - Accents/CTAs: `#FF6700` (construction orange)
+  - Text: `#FAFAFA`
+  - Cards: `#1A1A1A` with subtle orange hover glow
+- Dark mode only
+- Premium, rugged-yet-professional aesthetic
+- **Every page** must use smooth Framer Motion (transitions, hover states, loading animations, success states)
+- Mobile-first and tablet-friendly for field crews
+
+## 8. Coding Standards
+- TypeScript strict, no `any`
+- NestJS best practices (modules, controllers, services, guards)
+- Prisma schema with proper indexes and relations
+- Zod for all validation
+- Consistent error handling and logging
+- Security: rate-limit AI calls, never expose Grok key client-side, strict tenant isolation
+
+## 9. Prisma Schema Guidelines (Key Models)
+- Company (tenant root)
+- User (with companyId)
+- Project (with stages, status)
+- KnowledgeEntry (problem, solution, aiCategory, aiTags, companyId)
+- Document, EmployeeAssignment, Contractor, Bid (for analytics)
+- Use relations and indexes on companyId everywhere
+
+## 10. AI Integration Rules
+- Always use company’s Grok Collection for RAG first
+- Use structured JSON outputs for categorization
+- Streaming responses in chat
+- Safety disclaimer on any structural/concrete advice
+
+**Cursor — you are now the senior architect for ConcreteBot. Follow these rules exactly in both repos. Prioritize multi-tenancy, clean knowledge capture workflow, and premium black/orange UI.**
